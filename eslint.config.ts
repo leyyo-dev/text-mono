@@ -1,0 +1,143 @@
+import js from '@eslint/js';
+import vitest from '@vitest/eslint-plugin';
+import prettier from 'eslint-config-prettier';
+import jsdoc from 'eslint-plugin-jsdoc';
+import { defineConfig } from 'eslint/config';
+import tseslint from 'typescript-eslint';
+
+const NATIVE_ERROR =
+  '/^(Error|TypeError|RangeError|SyntaxError|ReferenceError|EvalError|URIError|AggregateError)$/';
+const PLAIN_VALUE = ':matches(Literal, TemplateLiteral, ObjectExpression, ArrayExpression)';
+const NEW_NATIVE_ERROR = {
+  selector: `:matches(NewExpression, CallExpression)[callee.name=${NATIVE_ERROR}]`,
+  message: 'Never create native errors; use DeveloperError or an error class of @leyyo/core.',
+};
+const ERROR_RULES = [
+  {
+    selector: `:matches(ClassDeclaration, ClassExpression)[superClass.name=${NATIVE_ERROR}]`,
+    message: 'Extend BaseError or an HTTP error class of @leyyo/core, never a native error.',
+  },
+  {
+    selector: `ThrowStatement > ${PLAIN_VALUE}`,
+    message: 'Throw an error of @leyyo/core, never a plain value.',
+  },
+  {
+    selector: `CallExpression[callee.object.name='Promise'][callee.property.name='reject'] > ${PLAIN_VALUE}`,
+    message: 'Reject with an error of @leyyo/core, never a plain value.',
+  },
+];
+const TEST_ONLY_CALL = {
+  selector: 'CallExpression[callee.property.name=/^\\$test/]',
+  message: 'Only tests call $test methods.',
+};
+const ASSERT_MESSAGE = 'node:assert throws native errors; only tests use it.';
+
+export default defineConfig(
+  {
+    ignores: [
+      '**/dist/',
+      '**/coverage/',
+      // Commands copied verbatim from the shared rules; never linted or edited.
+      'commands/',
+      '**/src/assets/',
+      '**/node_modules/',
+    ],
+  },
+  js.configs.recommended,
+  tseslint.configs.strictTypeChecked,
+  tseslint.configs.stylisticTypeChecked,
+  {
+    languageOptions: {
+      // Rules that need type information use the nearest tsconfig.json.
+      parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+    },
+    rules: {
+      // Type imports with `import type`; together with verbatimModuleSyntax this keeps the output explicit.
+      '@typescript-eslint/consistent-type-imports': 'error',
+      '@typescript-eslint/consistent-type-exports': 'error',
+      '@typescript-eslint/no-import-type-side-effects': 'error',
+      // Catches missing cases in switches over unions and enums.
+      '@typescript-eslint/switch-exhaustiveness-check': 'error',
+      // In a decorator-based platform, empty classes that carry decorators (e.g. @Injectable) are legitimate.
+      '@typescript-eslint/no-extraneous-class': ['error', { allowWithDecorator: true }],
+      // No native errors (the leyyo `err` rule).
+      'no-restricted-syntax': ['error', NEW_NATIVE_ERROR, TEST_ONLY_CALL, ...ERROR_RULES],
+      'no-restricted-imports': [
+        'error',
+        ...['assert', 'assert/strict', 'node:assert', 'node:assert/strict'].map((name) => ({
+          name,
+          message: ASSERT_MESSAGE,
+        })),
+      ],
+    },
+  },
+  {
+    // Public API documentation: every exported declaration of library and app sources needs JSDoc.
+    files: ['workspaces/*/src/**/*.ts'],
+    ...jsdoc.configs['flat/recommended-typescript-error'],
+    rules: {
+      ...jsdoc.configs['flat/recommended-typescript-error'].rules,
+      'jsdoc/require-jsdoc': [
+        'error',
+        {
+          publicOnly: true,
+          require: {
+            FunctionDeclaration: true,
+            ClassDeclaration: true,
+            MethodDefinition: true,
+            ArrowFunctionExpression: true,
+          },
+          contexts: [
+            'TSInterfaceDeclaration',
+            'TSTypeAliasDeclaration',
+            'TSEnumDeclaration',
+            'ExportNamedDeclaration > VariableDeclaration',
+          ],
+          checkConstructors: false,
+        },
+      ],
+      // Types come from TypeScript; @param/@returns are written only where they add information.
+      'jsdoc/require-param': 'off',
+      'jsdoc/require-returns': 'off',
+    },
+  },
+  {
+    files: ['**/test/**/*.ts'],
+    ...vitest.configs.recommended,
+  },
+  {
+    // Tests may create native errors (standing in for third-party code) and call $test methods.
+    files: ['**/test/**/*.ts'],
+    rules: {
+      'no-restricted-syntax': ['error', ...ERROR_RULES],
+      'no-restricted-imports': 'off',
+    },
+  },
+  {
+    // Every describe/it/test title starts with its id, e.g. `[1.4]` or `[1.4.2]`.
+    files: ['**/test/**/*.ts'],
+    rules: {
+      // The second argument is the message shown on failure.
+      'vitest/valid-expect': ['error', { maxArgs: 2 }],
+      'vitest/valid-title': [
+        'error',
+        {
+          mustMatch: {
+            describe: ['^\\[\\d+(\\.\\d+)*\\] ', 'Start the title with its id, e.g. [1.4]'],
+            it: ['^\\[\\d+(\\.\\d+)+\\] ', 'Start the title with its id, e.g. [1.4.2]'],
+            test: ['^\\[\\d+(\\.\\d+)+\\] ', 'Start the title with its id, e.g. [1.4.2]'],
+          },
+        },
+      ],
+    },
+  },
+  {
+    // Config files work with loosely typed external libraries.
+    files: ['**/*.config.ts', 'vitest.shared.ts'],
+    rules: {
+      '@typescript-eslint/no-unsafe-assignment': 'off',
+      '@typescript-eslint/no-unsafe-member-access': 'off',
+    },
+  },
+  prettier,
+);

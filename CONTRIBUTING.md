@@ -1,0 +1,56 @@
+# Contributing
+
+Leyyo monorepo of text tools for Node.js (the leyyo `mon` rules). Every tool lives in
+`workspaces/{role}` and is published as `@leyyo/text-{role}` (`workspaces/slug` is
+`@leyyo/text-slug`). The root `workspaces` field lists them in build order. `commands/` holds
+shared scripts copied verbatim; never edit them.
+
+## Wrapping, not writing
+
+Slugs, text cases and the like are solved problems. Every package wraps one well-known library
+and adds only what Leyyo needs around it: one instance with a small API, the pipes and validators
+of DTO fields, and errors of `@leyyo/core`.
+
+| Package            | Wraps                   |
+| ------------------ | ----------------------- |
+| `@leyyo/text-slug` | `@sindresorhus/slugify` |
+| `@leyyo/text-case` | `change-case`           |
+
+- The wrapped library is a dependency of its package only, and the package re-exports it
+  (`import { slugify } from '@leyyo/text-slug'`). Applications never install it themselves.
+- Behavior comes from the library; options of the library are passed through as they are. Never
+  write own conversion code next to it; a missing case goes to the library's options first.
+
+## Dependencies
+
+- `@leyyo/core` comes from the registry (leyyo/common-mono publishes it). It is a peer dependency
+  of every package, and a dev dependency for its own tests.
+- There is no `text-contracts` and no `text-types`: the packages share nothing but `@leyyo/core`.
+- Inside this repository packages resolve to their source through the `@leyyo/text-mono`
+  condition (tsconfig `customConditions`, Vitest `resolve.conditions`), in builds to `dist/`.
+
+## Code
+
+The code rules of leyyo/common-mono's `CONTRIBUTING.md` apply here as they are: English, JSDoc on
+every export, `.ts` extensions in relative imports, `import type`, full strictness, no `any`,
+standard TC39 decorators, `@leyyo/core` imported first.
+
+- Every package defines decorators, so it registers itself with `packageGuard` of `@leyyo/core`
+  in its own `guard.ts`, imported first by `index.ts`; a second copy fails before it defines them
+  again.
+- Mistakes of the caller are `DeveloperError`s with a key under the package:
+  `leyyo.text.{role}.{mistake}`. Pipes and validators have FQNs under `leyyo.text`.
+
+## Tests
+
+- Vitest; tests live in each package's `test/` folder as `*.test.ts`, with hierarchical ids
+  (`[1.1.2] ...`).
+- Every package tests its guard in `test/guard.test.ts`.
+- Test runs are quiet: console output shows only for failing tests, and test workers write
+  nothing to stdout (`vitest.setup.ts`).
+
+## Before committing
+
+`npm run check` must pass. Every commit raises the version, the same in every workspace: run
+`npm run version:bump`. The pre-commit hook refuses a commit whose version is not greater than the
+one in `HEAD`.

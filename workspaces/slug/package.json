@@ -1,0 +1,72 @@
+{
+  "name": "@leyyo/text-slug",
+  "version": "4.1.1",
+  "description": "URL slugs of the Leyyo platform for Node.js: create and check slugs, and the slug pipe and validator of DTO fields (wraps @sindresorhus/slugify)",
+  "keywords": [
+    "leyyo",
+    "text",
+    "slug",
+    "slugify",
+    "typescript",
+    "x-be-component",
+    "x-mr-child"
+  ],
+  "homepage": "https://github.com/leyyonet/text-mono#readme",
+  "bugs": {
+    "url": "https://github.com/leyyonet/text-mono/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/leyyonet/text-mono.git",
+    "directory": "workspaces/slug"
+  },
+  "license": "ISC",
+  "author": {
+    "name": "Mustafa Yelmer"
+  },
+  "type": "module",
+  "exports": {
+    ".": {
+      "@leyyo/text-mono": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "build": "npm run clean && npm run x:build && npm run x:assets",
+    "test": "vitest run",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --check .",
+    "format:fix": "prettier --write .",
+    "test:fix": "vitest run --update",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "check": "npm run x:type && npm run lint && npm run format && npm run test",
+    "fix": "npm run format:fix && npm run lint:fix",
+    "clean": "rimraf dist",
+    "clean:all": "rimraf dist",
+    "publish:npm": "npm run x:prepublish && npm publish --registry https://registry.npmjs.org",
+    "publish:verdaccio": "npm run x:prepublish && npm publish --registry http://localhost:4873",
+    "x:build": "tsc -p tsconfig.build.json",
+    "x:type": "tsc --noEmit",
+    "x:banner": "node ../../commands/readme-banner.cjs",
+    "x:assets": "node ../../commands/copy-assets.cjs",
+    "x:prepublish": "node ../../commands/git-clean.cjs && npm test && npm run build"
+  },
+  "peerDependencies": {
+    "@leyyo/core": "^4.1.20"
+  },
+  "devDependencies": {
+    "@leyyo/core": "^4.1.20"
+  },
+  "dependencies": {
+    "@sindresorhus/slugify": "^3.0.1"
+  }
+}
