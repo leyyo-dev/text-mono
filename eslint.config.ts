@@ -34,14 +34,7 @@ const ASSERT_MESSAGE = 'node:assert throws native errors; only tests use it.';
 
 export default defineConfig(
   {
-    ignores: [
-      '**/dist/',
-      '**/coverage/',
-      // Commands copied verbatim from the shared rules; never linted or edited.
-      'commands/',
-      '**/src/assets/',
-      '**/node_modules/',
-    ],
+    ignores: ['**/dist/', '**/coverage/', '**/src/assets/', '**/node_modules/'],
   },
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,
