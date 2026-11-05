@@ -39,7 +39,7 @@ import { Field } from '@leyyo/core';
 import { IsSlug, slug, ToSlug } from '@leyyo/text-slug';
 
 slug.create('Hello World!'); // 'hello-world'
-slug.create('Çağrı İğne'); // 'cagri-igne'
+slug.create('Çağrı Şükrü İğne'); // 'cagri-sukru-igne'
 slug.create('5 € & 3%'); // '5-euro-and-3-percent'
 slug.create('Hello World', { separator: '_' }); // 'hello_world'
 slug.is('hello-world'); // true
@@ -61,7 +61,12 @@ Currency symbols and a few signs become words (`$` → `dollar`, `€` → `euro
 `percent`, `+` → `plus`, `@` → `at`), where the library alone would drop them or keep one letter
 (`€` → `e`). `customReplacements` adds to them and wins over them.
 
-The library follows German rules by default (`ü` → `ue`, `ö` → `oe`). `locale: 'tr'` gives `u` and
-`o`, but the library then drops `İ`; pass `customReplacements: [['İ', 'i']]` with it.
+Turkish letters are written the Turkish way (`ölçü` → `olcu`, `İstanbul` → `istanbul`), where the
+library alone follows German rules (`ü` → `ue`, `ö` → `oe`). For German slugs, pass
+`customReplacements: [['ü', 'ue'], ['ö', 'oe']]`; avoid `locale: 'tr'`, with which the library
+drops `İ` and `I`.
+
+`@IsSlug` gives `pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$'` as its `json-schema` property, so API
+documents show the shape.
 
 Applications never install `@sindresorhus/slugify` themselves; they import it from here.

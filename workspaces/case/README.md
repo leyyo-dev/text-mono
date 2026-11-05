@@ -71,4 +71,7 @@ class TopicDto {
 A type that is not a `CaseType` is a `DeveloperError` with the key `leyyo.text.case.unknown-type`;
 for `@ToCase` and `@IsCase` it fails as the class is defined.
 
+The English names of the cases are in `src/assets/i18n/en.json` under `leyyo.text.CaseType`
+(`kebab-case`: `Kebab case`), shipped in `dist/assets/i18n/`.
+
 Applications never install `change-case` themselves; they import it from here.

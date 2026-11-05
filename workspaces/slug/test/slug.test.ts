@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Field, parseInput, ValidationError } from '@leyyo/core';
+import { Field, fieldsOf, parseInput, ValidationError } from '@leyyo/core';
 import { IsSlug, slug, slugify, ToSlug } from '@leyyo/text-slug';
 
 type FieldDecorator = (value: undefined, context: ClassFieldDecoratorContext) => void;
@@ -48,6 +48,25 @@ describe('[1.1] slug.create', () => {
     expect(slug.create('')).toBe('');
     expect(slug.create('!!!')).toBe('');
   });
+
+  it('[1.1.5] writes Turkish letters the Turkish way', () => {
+    expect(slug.create('İstanbul Işık ılık Çağrı Şükrü ölçü ÜMİT')).toBe(
+      'istanbul-isik-ilik-cagri-sukru-olcu-umit',
+    );
+    expect(slug.create('ŞEHİR İÇİ ÇIKIŞ')).toBe('sehir-ici-cikis');
+    expect(slug.create('ÖzgürBey')).toBe('ozgur-bey');
+  });
+
+  it('[1.1.6] own replacements win over the Turkish letters', () => {
+    expect(
+      slug.create('Müller Größe', {
+        customReplacements: [
+          ['ü', 'ue'],
+          ['ö', 'oe'],
+        ],
+      }),
+    ).toBe('mueller-groesse');
+  });
 });
 
 describe('[1.2] slug.is', () => {
@@ -89,5 +108,27 @@ describe('[1.3] rules', () => {
 describe('[1.4] library', () => {
   it('[1.4.1] re-exports slugify', () => {
     expect(slugify('Hello World')).toBe('hello-world');
+  });
+});
+
+describe('[1.5] json schema', () => {
+  it('[1.5.1] IsSlug gives its pattern', () => {
+    class Page {
+      @Field('text') @IsSlug() path!: string;
+    }
+    const [field] = fieldsOf(Page);
+    const validator = field?.validators[0];
+    if (field === undefined || validator === undefined) {
+      throw new TypeError('no validator');
+    }
+    const part = validator.spec.properties?.['json-schema']?.(validator.options, {
+      direction: 'input',
+      owner: Page,
+      field: 'path',
+      scope: 'self',
+      node: field.node,
+    });
+    expect(part).toEqual({ pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$' });
+    expect(new RegExp(String(part?.['pattern'])).test('hello-world')).toBe(true);
   });
 });

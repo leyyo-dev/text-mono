@@ -41,6 +41,9 @@ standard TC39 decorators, `@leyyo/core` imported first.
   again.
 - Mistakes of the caller are `DeveloperError`s with a key under the package:
   `leyyo.text.{role}.{mistake}`. Pipes and validators have FQNs under `leyyo.text`.
+- Exported literals have English texts in `src/assets/i18n/en.json`, one root key per FQN
+  (`leyyo.text.CaseType`), checked by the package's `test/texts.test.ts` (the leyyo `txt` rule). A
+  package with texts registers with `packageGuard.register(name, import.meta.url)`.
 
 ## Tests
 
