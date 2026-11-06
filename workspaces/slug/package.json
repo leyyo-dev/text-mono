@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/text-slug",
-  "version": "4.1.6",
+  "version": "4.1.7",
   "description": "URL slugs of the Leyyo platform for Node.js: create and check slugs, and the slug pipe and validator of DTO fields (wraps @sindresorhus/slugify)",
   "keywords": [
     "leyyo",
@@ -55,10 +55,10 @@
     "x:type": "tsc --noEmit"
   },
   "peerDependencies": {
-    "@leyyo/core": "^4.1.50"
+    "@leyyo/core": "^4.1.51"
   },
   "devDependencies": {
-    "@leyyo/core": "^4.1.50"
+    "@leyyo/core": "^4.1.51"
   },
   "dependencies": {
     "@sindresorhus/slugify": "^3.0.1"
