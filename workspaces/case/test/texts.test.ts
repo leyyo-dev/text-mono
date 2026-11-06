@@ -12,7 +12,8 @@ describe('[3.1] en texts', () => {
     );
   });
 
-  it('[3.1.2] the file holds only the case types', () => {
-    expect(Object.keys(texts)).toEqual(['leyyo.text.CaseType']);
+  it('[3.1.2] the file holds the case types and the text of the IsCase validator', () => {
+    expect(Object.keys(texts)).toEqual(['leyyo.text.CaseType', 'leyyo.text.error']);
+    expect(texts['leyyo.text.error']?.['IsCase']).toBeTypeOf('string');
   });
 });

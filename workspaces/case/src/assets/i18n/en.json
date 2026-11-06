@@ -11,5 +11,8 @@
     "sentence-case": "Sentence case",
     "snake-case": "Snake case",
     "train-case": "Train case"
+  },
+  "leyyo.text.error": {
+    "IsCase": "Must be in {{caseType}}"
   }
 }
