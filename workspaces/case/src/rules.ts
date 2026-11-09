@@ -5,7 +5,11 @@ import { textCase } from './text-case.ts';
 /** Fails as the decorator is made when `type` is not a `CaseType`. */
 function checkType(type: CaseType): void {
   if (!(CaseTypeItems as readonly string[]).includes(type)) {
-    throw new DeveloperError('leyyo.text.case.unknown-type', { caseType: type });
+    throw new DeveloperError('leyyo.text.case.unknown-type', {
+      caseType: type,
+      hint: 'ToCase and IsCase convert with the converter of a CaseType; other values have none.',
+      fix: `Pass one of the CaseType values, e.g. @ToCase('kebab-case'): ${CaseTypeItems.join(', ')}.`,
+    });
   }
 }
 
