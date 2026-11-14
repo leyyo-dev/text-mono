@@ -1,16 +1,11 @@
-import { definePipe, defineValidator, DeveloperError } from '@leyyo/core';
-import { CaseTypeItems, type CaseType } from './case-type.ts';
+import { definePipe, defineValidator } from '@leyyo/core';
+import type { CaseType } from './case-type.ts';
+import { caseTypeCheck } from './case-type-check.ts';
 import { textCase } from './text-case.ts';
 
 /** Fails as the decorator is made when `type` is not a `CaseType`. */
 function checkType(type: CaseType): void {
-  if (!(CaseTypeItems as readonly string[]).includes(type)) {
-    throw new DeveloperError('leyyo.text.case.unknown-type', {
-      caseType: type,
-      hint: 'ToCase and IsCase convert with the converter of a CaseType; other values have none.',
-      fix: `Pass one of the CaseType values, e.g. @ToCase('kebab-case'): ${CaseTypeItems.join(', ')}.`,
-    });
-  }
+  caseTypeCheck.assert(type, 'decorator');
 }
 
 /** Turns a text into the case `type` (`ToCase('kebab-case')`); any other value stays as it is. */

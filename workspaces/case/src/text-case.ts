@@ -1,4 +1,3 @@
-import { DeveloperError } from '@leyyo/core';
 import {
   camelCase,
   capitalCase,
@@ -12,6 +11,7 @@ import {
   trainCase,
 } from 'change-case';
 import { CaseTypeItems, type CaseType } from './case-type.ts';
+import { caseTypeCheck } from './case-type-check.ts';
 import type { CaseOptions, TextCase } from './types.ts';
 
 type Converter = (text: string, options?: CaseOptions) => string;
@@ -47,15 +47,8 @@ class TextCaseImpl implements TextCase {
 
   /** The converter of a case; a type from untyped code may not be one. */
   private _converterOf(type: CaseType): Converter {
-    const converter = Object.hasOwn(CONVERTERS, type) ? CONVERTERS[type] : undefined;
-    if (converter === undefined) {
-      throw new DeveloperError('leyyo.text.case.unknown-type', {
-        caseType: type,
-        hint: 'textCase converts only between the cases of CaseType; a value from untyped code may be none of them.',
-        fix: `Pass one of the CaseType values, e.g. textCase.to(text, 'kebab-case'), and check a type from outside first with (CaseTypeItems as readonly string[]).includes(type): ${CaseTypeItems.join(', ')}.`,
-      });
-    }
-    return converter;
+    caseTypeCheck.assert(type, 'tool');
+    return CONVERTERS[type];
   }
 }
 

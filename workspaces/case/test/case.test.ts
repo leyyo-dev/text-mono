@@ -86,6 +86,23 @@ describe('[1.1] textCase.to', () => {
       'leyyo.text.case.unknown-type',
     );
   });
+
+  it('[1.1.5] the error of an unknown type names it in its message, with a hint and a fix', () => {
+    const error = (() => {
+      try {
+        textCase.to('a', 'dot-case' as CaseType);
+      } catch (e) {
+        return e;
+      }
+      return undefined;
+    })();
+    expect(error).toBeInstanceOf(DeveloperError);
+    expect((error as DeveloperError).message).toContain('"dot-case" is not a CaseType');
+    const params = (error as DeveloperError).params;
+    expect(params['caseType']).toBe('dot-case');
+    expect(params['hint']).toContain('textCase');
+    expect(params['fix']).toContain('kebab-case');
+  });
 });
 
 describe('[1.2] textCase.is', () => {

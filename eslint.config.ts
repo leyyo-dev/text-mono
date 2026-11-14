@@ -26,8 +26,16 @@ const ERROR_RULES = [
     message: 'Reject with an error of @leyyo/core, never a plain value.',
   },
 ];
+// A $test method may call others, and a package registers its resets with testResets.register(...).
 const TEST_ONLY_CALL = {
-  selector: 'CallExpression[callee.property.name=/^\\$test/]',
+  selector: [
+    'CallExpression[callee.property.name=/^\\$test/]',
+    ':not(',
+    'MethodDefinition[key.name=/^\\$test/] CallExpression,',
+    'Property[key.name=/^\\$test/] CallExpression,',
+    "CallExpression[callee.object.name='testResets'][callee.property.name='register'] CallExpression",
+    ')',
+  ].join(''),
   message: 'Only tests call $test methods.',
 };
 const ASSERT_MESSAGE = 'node:assert throws native errors; only tests use it.';
@@ -99,8 +107,9 @@ export default defineConfig(
     ...vitest.configs.recommended,
   },
   {
-    // Tests may create native errors (standing in for third-party code) and call $test methods.
-    files: ['**/test/**/*.ts'],
+    // Tests and the testing entry points may create native errors (standing in for third-party
+    // code) and call $test methods.
+    files: ['**/test/**/*.ts', '**/src/testing/**/*.ts'],
     rules: {
       'no-restricted-syntax': ['error', ...ERROR_RULES],
       'no-restricted-imports': 'off',
