@@ -29,7 +29,7 @@
 
 Text tools of the Leyyo platform for Node.js: slugs and text cases. Each package wraps a
 well-known library and adds the pipes and validators of DTO fields. The core (`@leyyo/core`) lives
-in leyyo/common-mono and is installed from the registry. All workspaces share one version.
+in leyyo/common-mono and is installed from the registry. Each workspace versions on its own.
 
 | Workspace | Folder            | Package            | What it is                                               |
 | --------- | ----------------- | ------------------ | -------------------------------------------------------- |
