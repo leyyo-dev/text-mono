@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DeveloperError, Field, parseInput, ValidationError } from '@leyyo/core';
+import { testTool } from '@leyyo/core/testing';
 import {
   CaseTypeItems,
   changeCase,
@@ -29,16 +30,6 @@ function violation(rule: FieldDecorator, value: unknown): string | undefined {
       return e.items[0]?.message;
     }
     throw e;
-  }
-}
-
-/** The key of the developer error `fn` throws. */
-function developerKey(fn: () => unknown): string | undefined {
-  try {
-    fn();
-    return undefined;
-  } catch (e) {
-    return e instanceof DeveloperError ? e.code : undefined;
   }
 }
 
@@ -79,23 +70,16 @@ describe('[1.1] textCase.to', () => {
   });
 
   it('[1.1.4] refuses a type that is not a case', () => {
-    expect(developerKey(() => textCase.to('a', 'dot-case' as CaseType))).toBe(
+    expect(testTool.codeOf(() => textCase.to('a', 'dot-case' as CaseType))).toBe(
       'leyyo.text.case.unknown-type',
     );
-    expect(developerKey(() => textCase.to('a', 'toString' as CaseType))).toBe(
+    expect(testTool.codeOf(() => textCase.to('a', 'toString' as CaseType))).toBe(
       'leyyo.text.case.unknown-type',
     );
   });
 
   it('[1.1.5] the error of an unknown type names it in its message, with a hint and a fix', () => {
-    const error = (() => {
-      try {
-        textCase.to('a', 'dot-case' as CaseType);
-      } catch (e) {
-        return e;
-      }
-      return undefined;
-    })();
+    const error = testTool.errorOf(() => textCase.to('a', 'dot-case' as CaseType));
     expect(error).toBeInstanceOf(DeveloperError);
     expect((error as DeveloperError).message).toContain('"dot-case" is not a CaseType');
     const params = (error as DeveloperError).params;
@@ -150,8 +134,12 @@ describe('[1.4] rules', () => {
   });
 
   it('[1.4.3] a type that is not a case fails as the decorator is made', () => {
-    expect(developerKey(() => ToCase('dot-case' as CaseType))).toBe('leyyo.text.case.unknown-type');
-    expect(developerKey(() => IsCase('dot-case' as CaseType))).toBe('leyyo.text.case.unknown-type');
+    expect(testTool.codeOf(() => ToCase('dot-case' as CaseType))).toBe(
+      'leyyo.text.case.unknown-type',
+    );
+    expect(testTool.codeOf(() => IsCase('dot-case' as CaseType))).toBe(
+      'leyyo.text.case.unknown-type',
+    );
   });
 
   it('[1.4.4] ToCase runs before IsCase', () => {

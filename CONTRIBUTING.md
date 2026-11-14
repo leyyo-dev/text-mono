@@ -49,7 +49,8 @@ standard TC39 decorators, `@leyyo/core` imported first.
 
 - Vitest; tests live in each package's `test/` folder as `*.test.ts`, with hierarchical ids
   (`[1.1.2] ...`).
-- Every package tests its guard in `test/guard.test.ts`.
+- Every package tests its guard in `test/guard.test.ts`, with `guardSuite` of `@leyyo/test/vitest`;
+  the errors a call throws are read with `testTool` of `@leyyo/core/testing`.
 - Test runs are quiet: console output shows only for failing tests, and test workers write
   nothing to stdout (`vitest.setup.ts`).
 
