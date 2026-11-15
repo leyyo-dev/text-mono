@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, test } from 'vitest';
+import { strict as assert } from 'node:assert';
 import { DeveloperError, Field, parseInput, ValidationError } from '@leyyo/core';
 import { testTool } from '@leyyo/core/testing';
 import {
@@ -49,109 +50,113 @@ const FOO_BAR: Readonly<Record<CaseType, string>> = {
 };
 
 describe('[1.1] textCase.to', () => {
-  it('[1.1.1] converts from every case to every case', () => {
+  test('[1.1.1] converts from every case to every case', () => {
     for (const from of CaseTypeItems) {
       for (const to of CaseTypeItems) {
-        expect(textCase.to(FOO_BAR[from], to), `${from} → ${to}`).toBe(FOO_BAR[to]);
+        assert.equal(textCase.to(FOO_BAR[from], to), FOO_BAR[to], `${from} → ${to}`);
       }
     }
   });
 
-  it('[1.1.2] splits at punctuation, spaces and numbers', () => {
-    expect(textCase.to('Hello world!', 'camel-case')).toBe('helloWorld');
-    expect(textCase.to('  user.id  ', 'snake-case')).toBe('user_id');
-    expect(textCase.to('version 1.2', 'kebab-case')).toBe('version-1-2');
-    expect(textCase.to('XMLHttpRequest', 'kebab-case')).toBe('xml-http-request');
-    expect(textCase.to('', 'pascal-case')).toBe('');
+  test('[1.1.2] splits at punctuation, spaces and numbers', () => {
+    assert.equal(textCase.to('Hello world!', 'camel-case'), 'helloWorld');
+    assert.equal(textCase.to('  user.id  ', 'snake-case'), 'user_id');
+    assert.equal(textCase.to('version 1.2', 'kebab-case'), 'version-1-2');
+    assert.equal(textCase.to('XMLHttpRequest', 'kebab-case'), 'xml-http-request');
+    assert.equal(textCase.to('', 'pascal-case'), '');
   });
 
-  it('[1.1.3] passes the options of the library', () => {
-    expect(textCase.to('IŞIK ışık', 'kebab-case', { locale: 'tr' })).toBe('ışık-ışık');
+  test('[1.1.3] passes the options of the library', () => {
+    assert.equal(textCase.to('IŞIK ışık', 'kebab-case', { locale: 'tr' }), 'ışık-ışık');
   });
 
-  it('[1.1.4] refuses a type that is not a case', () => {
-    expect(testTool.codeOf(() => textCase.to('a', 'dot-case' as CaseType))).toBe(
+  test('[1.1.4] refuses a type that is not a case', () => {
+    assert.equal(
+      testTool.codeOf(() => textCase.to('a', 'dot-case' as CaseType)),
       'leyyo.text.case.unknown-type',
     );
-    expect(testTool.codeOf(() => textCase.to('a', 'toString' as CaseType))).toBe(
+    assert.equal(
+      testTool.codeOf(() => textCase.to('a', 'toString' as CaseType)),
       'leyyo.text.case.unknown-type',
     );
   });
 
-  it('[1.1.5] the error of an unknown type names it in its message, with a hint and a fix', () => {
+  test('[1.1.5] the error of an unknown type names it in its message, with a hint and a fix', () => {
     const error = testTool.errorOf(() => textCase.to('a', 'dot-case' as CaseType));
-    expect(error).toBeInstanceOf(DeveloperError);
-    expect((error as DeveloperError).message).toContain('"dot-case" is not a CaseType');
-    const params = (error as DeveloperError).params;
-    expect(params['caseType']).toBe('dot-case');
-    expect(params['hint']).toContain('textCase');
-    expect(params['fix']).toContain('kebab-case');
+    assert.ok(error instanceof DeveloperError);
+    assert.ok(error.message.includes('"dot-case" is not a CaseType'));
+    const params = error.params;
+    assert.equal(params['caseType'], 'dot-case');
+    assert.ok(String(params['hint']).includes('textCase'));
+    assert.ok(String(params['fix']).includes('kebab-case'));
   });
 });
 
 describe('[1.2] textCase.is', () => {
-  it('[1.2.1] accepts a text already in the case', () => {
+  test('[1.2.1] accepts a text already in the case', () => {
     for (const type of CaseTypeItems) {
-      expect(textCase.is(FOO_BAR[type], type), type).toBe(true);
+      assert.equal(textCase.is(FOO_BAR[type], type), true, type);
     }
   });
 
-  it('[1.2.2] rejects texts in another case and other values', () => {
-    expect(textCase.is('foo-bar', 'snake-case')).toBe(false);
-    expect(textCase.is('foo--bar', 'kebab-case')).toBe(false);
-    expect(textCase.is('fooBar ', 'camel-case')).toBe(false);
-    expect(textCase.is('', 'camel-case')).toBe(false);
-    expect(textCase.is(5, 'camel-case')).toBe(false);
+  test('[1.2.2] rejects texts in another case and other values', () => {
+    assert.equal(textCase.is('foo-bar', 'snake-case'), false);
+    assert.equal(textCase.is('foo--bar', 'kebab-case'), false);
+    assert.equal(textCase.is('fooBar ', 'camel-case'), false);
+    assert.equal(textCase.is('', 'camel-case'), false);
+    assert.equal(textCase.is(5, 'camel-case'), false);
   });
 });
 
 describe('[1.3] textCase.detect', () => {
-  it('[1.3.1] gives every case a text is in', () => {
-    expect(textCase.detect('foo-bar')).toEqual(['kebab-case']);
-    expect(textCase.detect('Foo')).toEqual([
+  test('[1.3.1] gives every case a text is in', () => {
+    assert.deepEqual(textCase.detect('foo-bar'), ['kebab-case']);
+    assert.deepEqual(textCase.detect('Foo'), [
       'ada-case',
       'header-case',
       'pascal-case',
       'sentence-case',
       'train-case',
     ]);
-    expect(textCase.detect('foo bar!')).toEqual([]);
-    expect(textCase.detect(undefined)).toEqual([]);
+    assert.deepEqual(textCase.detect('foo bar!'), []);
+    assert.deepEqual(textCase.detect(undefined), []);
   });
 });
 
 describe('[1.4] rules', () => {
-  it('[1.4.1] ToCase converts texts and leaves other values', () => {
-    expect(run(ToCase('kebab-case'), 'Hello World')).toBe('hello-world');
-    expect(run(ToCase('const-case'), 'fooBar')).toBe('FOO_BAR');
-    expect(run(ToCase('camel-case'), 5)).toBe(5);
+  test('[1.4.1] ToCase converts texts and leaves other values', () => {
+    assert.equal(run(ToCase('kebab-case'), 'Hello World'), 'hello-world');
+    assert.equal(run(ToCase('const-case'), 'fooBar'), 'FOO_BAR');
+    assert.equal(run(ToCase('camel-case'), 5), 5);
   });
 
-  it('[1.4.2] IsCase fails texts in another case', () => {
-    expect(violation(IsCase('kebab-case'), 'foo-bar')).toBeUndefined();
-    expect(violation(IsCase('kebab-case'), 'fooBar')).toBe('Must be in kebab-case');
-    expect(violation(IsCase('kebab-case'), 5)).toBe('Must be in kebab-case');
+  test('[1.4.2] IsCase fails texts in another case', () => {
+    assert.equal(violation(IsCase('kebab-case'), 'foo-bar'), undefined);
+    assert.equal(violation(IsCase('kebab-case'), 'fooBar'), 'Must be in kebab-case');
+    assert.equal(violation(IsCase('kebab-case'), 5), 'Must be in kebab-case');
   });
 
-  it('[1.4.3] a type that is not a case fails as the decorator is made', () => {
-    expect(testTool.codeOf(() => ToCase('dot-case' as CaseType))).toBe(
+  test('[1.4.3] a type that is not a case fails as the decorator is made', () => {
+    assert.equal(
+      testTool.codeOf(() => ToCase('dot-case' as CaseType)),
       'leyyo.text.case.unknown-type',
     );
-    expect(testTool.codeOf(() => IsCase('dot-case' as CaseType))).toBe(
+    assert.equal(
+      testTool.codeOf(() => IsCase('dot-case' as CaseType)),
       'leyyo.text.case.unknown-type',
     );
   });
 
-  it('[1.4.4] ToCase runs before IsCase', () => {
+  test('[1.4.4] ToCase runs before IsCase', () => {
     class Topic {
       @Field('text') @ToCase('kebab-case') @IsCase('kebab-case') name!: string;
     }
-    expect(parseInput<Topic>({ name: 'Order Created' }, Topic).name).toBe('order-created');
+    assert.equal(parseInput<Topic>({ name: 'Order Created' }, Topic).name, 'order-created');
   });
 });
 
 describe('[1.5] library', () => {
-  it('[1.5.1] re-exports change-case', () => {
-    expect(changeCase.dotCase('fooBar')).toBe('foo.bar');
+  test('[1.5.1] re-exports change-case', () => {
+    assert.equal(changeCase.dotCase('fooBar'), 'foo.bar');
   });
 });

@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, test } from 'vitest';
+import { strict as assert } from 'node:assert';
 import { Field, fieldsOf, parseInput, ValidationError } from '@leyyo/core';
 import { IsSlug, slug, slugify, ToSlug } from '@leyyo/text-slug';
 
@@ -26,93 +27,95 @@ function violation(rule: FieldDecorator, value: unknown): string | undefined {
 }
 
 describe('[1.1] slug.create', () => {
-  it('[1.1.1] transliterates, lowers and joins words with dashes', () => {
-    expect(slug.create('Hello World!')).toBe('hello-world');
-    expect(slug.create('  --Hello__World--  ')).toBe('hello-world');
-    expect(slug.create('fooBar')).toBe('foo-bar');
-    expect(slug.create('Çağrı İĞNE')).toBe('cagri-igne');
+  test('[1.1.1] transliterates, lowers and joins words with dashes', () => {
+    assert.equal(slug.create('Hello World!'), 'hello-world');
+    assert.equal(slug.create('  --Hello__World--  '), 'hello-world');
+    assert.equal(slug.create('fooBar'), 'foo-bar');
+    assert.equal(slug.create('Çağrı İĞNE'), 'cagri-igne');
   });
 
-  it('[1.1.2] turns currency symbols and signs into words', () => {
-    expect(slug.create('100 $ / 20 € / 5 ₺')).toBe('100-dollar-20-euro-5-lira');
-    expect(slug.create('3% + 1 @ home')).toBe('3-percent-plus-1-at-home');
-    expect(slug.create('Dogs & Cats')).toBe('dogs-and-cats');
+  test('[1.1.2] turns currency symbols and signs into words', () => {
+    assert.equal(slug.create('100 $ / 20 € / 5 ₺'), '100-dollar-20-euro-5-lira');
+    assert.equal(slug.create('3% + 1 @ home'), '3-percent-plus-1-at-home');
+    assert.equal(slug.create('Dogs & Cats'), 'dogs-and-cats');
   });
 
-  it('[1.1.3] passes the options of the library, own replacements win', () => {
-    expect(slug.create('Hello World', { separator: '_' })).toBe('hello_world');
-    expect(slug.create('5 €', { customReplacements: [['€', ' eur ']] })).toBe('5-eur');
+  test('[1.1.3] passes the options of the library, own replacements win', () => {
+    assert.equal(slug.create('Hello World', { separator: '_' }), 'hello_world');
+    assert.equal(slug.create('5 €', { customReplacements: [['€', ' eur ']] }), '5-eur');
   });
 
-  it('[1.1.4] gives an empty text when nothing is left', () => {
-    expect(slug.create('')).toBe('');
-    expect(slug.create('!!!')).toBe('');
+  test('[1.1.4] gives an empty text when nothing is left', () => {
+    assert.equal(slug.create(''), '');
+    assert.equal(slug.create('!!!'), '');
   });
 
-  it('[1.1.5] writes Turkish letters the Turkish way', () => {
-    expect(slug.create('İstanbul Işık ılık Çağrı Şükrü ölçü ÜMİT')).toBe(
+  test('[1.1.5] writes Turkish letters the Turkish way', () => {
+    assert.equal(
+      slug.create('İstanbul Işık ılık Çağrı Şükrü ölçü ÜMİT'),
       'istanbul-isik-ilik-cagri-sukru-olcu-umit',
     );
-    expect(slug.create('ŞEHİR İÇİ ÇIKIŞ')).toBe('sehir-ici-cikis');
-    expect(slug.create('ÖzgürBey')).toBe('ozgur-bey');
+    assert.equal(slug.create('ŞEHİR İÇİ ÇIKIŞ'), 'sehir-ici-cikis');
+    assert.equal(slug.create('ÖzgürBey'), 'ozgur-bey');
   });
 
-  it('[1.1.6] own replacements win over the Turkish letters', () => {
-    expect(
+  test('[1.1.6] own replacements win over the Turkish letters', () => {
+    assert.equal(
       slug.create('Müller Größe', {
         customReplacements: [
           ['ü', 'ue'],
           ['ö', 'oe'],
         ],
       }),
-    ).toBe('mueller-groesse');
+      'mueller-groesse',
+    );
   });
 });
 
 describe('[1.2] slug.is', () => {
-  it('[1.2.1] accepts slugs of the default shape', () => {
+  test('[1.2.1] accepts slugs of the default shape', () => {
     for (const value of ['a', 'hello-world', 'v2-release-10']) {
-      expect(slug.is(value), value).toBe(true);
+      assert.equal(slug.is(value), true, value);
     }
   });
 
-  it('[1.2.2] rejects other texts and other values', () => {
+  test('[1.2.2] rejects other texts and other values', () => {
     for (const value of ['', 'Hello', 'a--b', '-a', 'a-', 'a_b', 'a b', 'çay', 1, undefined]) {
-      expect(slug.is(value), String(value)).toBe(false);
+      assert.equal(slug.is(value), false, String(value));
     }
   });
 });
 
 describe('[1.3] rules', () => {
-  it('[1.3.1] ToSlug turns texts into slugs and leaves other values', () => {
-    expect(run(ToSlug(), 'Hello World')).toBe('hello-world');
-    expect(run(ToSlug(), 'hello-world')).toBe('hello-world');
-    expect(run(ToSlug({ separator: '_' }), 'Hello World')).toBe('hello_world');
-    expect(run(ToSlug(), 5)).toBe(5);
+  test('[1.3.1] ToSlug turns texts into slugs and leaves other values', () => {
+    assert.equal(run(ToSlug(), 'Hello World'), 'hello-world');
+    assert.equal(run(ToSlug(), 'hello-world'), 'hello-world');
+    assert.equal(run(ToSlug({ separator: '_' }), 'Hello World'), 'hello_world');
+    assert.equal(run(ToSlug(), 5), 5);
   });
 
-  it('[1.3.2] IsSlug fails texts that are not slugs', () => {
-    expect(violation(IsSlug(), 'hello-world')).toBeUndefined();
-    expect(violation(IsSlug(), 'Hello World')).toBe('Must be a slug');
-    expect(violation(IsSlug(), 5)).toBe('Must be a slug');
+  test('[1.3.2] IsSlug fails texts that are not slugs', () => {
+    assert.equal(violation(IsSlug(), 'hello-world'), undefined);
+    assert.equal(violation(IsSlug(), 'Hello World'), 'Must be a slug');
+    assert.equal(violation(IsSlug(), 5), 'Must be a slug');
   });
 
-  it('[1.3.3] ToSlug runs before IsSlug', () => {
+  test('[1.3.3] ToSlug runs before IsSlug', () => {
     class Page {
       @Field('text') @ToSlug() @IsSlug() path!: string;
     }
-    expect(parseInput<Page>({ path: 'About Us' }, Page).path).toBe('about-us');
+    assert.equal(parseInput<Page>({ path: 'About Us' }, Page).path, 'about-us');
   });
 });
 
 describe('[1.4] library', () => {
-  it('[1.4.1] re-exports slugify', () => {
-    expect(slugify('Hello World')).toBe('hello-world');
+  test('[1.4.1] re-exports slugify', () => {
+    assert.equal(slugify('Hello World'), 'hello-world');
   });
 });
 
 describe('[1.5] json schema', () => {
-  it('[1.5.1] IsSlug gives its pattern', () => {
+  test('[1.5.1] IsSlug gives its pattern', () => {
     class Page {
       @Field('text') @IsSlug() path!: string;
     }
@@ -128,7 +131,7 @@ describe('[1.5] json schema', () => {
       scope: 'self',
       node: field.node,
     });
-    expect(part).toEqual({ pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$' });
-    expect(new RegExp(String(part?.['pattern'])).test('hello-world')).toBe(true);
+    assert.deepEqual(part, { pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$' });
+    assert.equal(new RegExp(part.pattern).test('hello-world'), true);
   });
 });
