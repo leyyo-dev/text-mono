@@ -146,7 +146,7 @@ describe('[1.4] rules', () => {
 
   test('[1.4.4] ToCase runs before IsCase', () => {
     class Topic {
-      @Field('text') @ToCase('kebab') @IsCase('kebab') name!: string;
+      @Field('leyyo.core.PlainText') @ToCase('kebab') @IsCase('kebab') name!: string;
     }
     assert.equal(parseInput<Topic>({ name: 'Order Created' }, Topic).name, 'order-created');
   });

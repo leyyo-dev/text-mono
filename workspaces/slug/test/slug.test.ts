@@ -102,7 +102,7 @@ describe('[1.3] rules', () => {
 
   test('[1.3.3] ToSlug runs before IsSlug', () => {
     class Page {
-      @Field('text') @ToSlug() @IsSlug() path!: string;
+      @Field('leyyo.core.PlainText') @ToSlug() @IsSlug() path!: string;
     }
     assert.equal(parseInput<Page>({ path: 'About Us' }, Page).path, 'about-us');
   });
@@ -117,7 +117,7 @@ describe('[1.4] library', () => {
 describe('[1.5] json schema', () => {
   test('[1.5.1] IsSlug gives its pattern', () => {
     class Page {
-      @Field('text') @IsSlug() path!: string;
+      @Field('leyyo.core.PlainText') @IsSlug() path!: string;
     }
     const [field] = fieldsOf(Page);
     const validator = field?.validators[0];
