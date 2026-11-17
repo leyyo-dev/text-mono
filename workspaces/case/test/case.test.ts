@@ -36,17 +36,20 @@ function violation(rule: FieldDecorator, value: unknown): string | undefined {
 
 /** `foo bar` in every case. */
 const FOO_BAR: Readonly<Record<CaseType, string>> = {
-  'ada-case': 'Foo_Bar',
-  'camel-case': 'fooBar',
-  'cobol-case': 'FOO-BAR',
-  'const-case': 'FOO_BAR',
-  'header-case': 'Foo Bar',
-  'kebab-case': 'foo-bar',
-  'pascal-case': 'FooBar',
-  'regular-case': 'foo bar',
-  'sentence-case': 'Foo bar',
-  'snake-case': 'foo_bar',
-  'train-case': 'Foo-Bar',
+  camel: 'fooBar',
+  pascal: 'FooBar',
+  snake: 'foo_bar',
+  const: 'FOO_BAR',
+  kebab: 'foo-bar',
+  cobol: 'FOO-BAR',
+  train: 'Foo-Bar',
+  ada: 'Foo_Bar',
+  title: 'Foo Bar',
+  sentence: 'Foo bar',
+  regular: 'foo bar',
+  dot: 'foo.bar',
+  colon: 'foo:bar',
+  path: 'foo/bar',
 };
 
 describe('[1.1] textCase.to', () => {
@@ -59,20 +62,20 @@ describe('[1.1] textCase.to', () => {
   });
 
   test('[1.1.2] splits at punctuation, spaces and numbers', () => {
-    assert.equal(textCase.to('Hello world!', 'camel-case'), 'helloWorld');
-    assert.equal(textCase.to('  user.id  ', 'snake-case'), 'user_id');
-    assert.equal(textCase.to('version 1.2', 'kebab-case'), 'version-1-2');
-    assert.equal(textCase.to('XMLHttpRequest', 'kebab-case'), 'xml-http-request');
-    assert.equal(textCase.to('', 'pascal-case'), '');
+    assert.equal(textCase.to('Hello world!', 'camel'), 'helloWorld');
+    assert.equal(textCase.to('  user.id  ', 'snake'), 'user_id');
+    assert.equal(textCase.to('version 1.2', 'kebab'), 'version-1-2');
+    assert.equal(textCase.to('XMLHttpRequest', 'kebab'), 'xml-http-request');
+    assert.equal(textCase.to('', 'pascal'), '');
   });
 
   test('[1.1.3] passes the options of the library', () => {
-    assert.equal(textCase.to('IŞIK ışık', 'kebab-case', { locale: 'tr' }), 'ışık-ışık');
+    assert.equal(textCase.to('IŞIK ışık', 'kebab', { locale: 'tr' }), 'ışık-ışık');
   });
 
   test('[1.1.4] refuses a type that is not a case', () => {
     assert.equal(
-      testTool.codeOf(() => textCase.to('a', 'dot-case' as CaseType)),
+      testTool.codeOf(() => textCase.to('a', 'dotted' as CaseType)),
       'leyyo.text.case.unknown-type',
     );
     assert.equal(
@@ -82,13 +85,13 @@ describe('[1.1] textCase.to', () => {
   });
 
   test('[1.1.5] the error of an unknown type names it in its message, with a hint and a fix', () => {
-    const error = testTool.errorOf(() => textCase.to('a', 'dot-case' as CaseType));
+    const error = testTool.errorOf(() => textCase.to('a', 'dotted' as CaseType));
     assert.ok(error instanceof DeveloperError);
-    assert.ok(error.message.includes('"dot-case" is not a CaseType'));
+    assert.ok(error.message.includes('"dotted" is not a CaseType'));
     const params = error.params;
-    assert.equal(params['caseType'], 'dot-case');
+    assert.equal(params['caseType'], 'dotted');
     assert.ok(String(params['hint']).includes('textCase'));
-    assert.ok(String(params['fix']).includes('kebab-case'));
+    assert.ok(String(params['fix']).includes('kebab'));
   });
 });
 
@@ -100,24 +103,18 @@ describe('[1.2] textCase.is', () => {
   });
 
   test('[1.2.2] rejects texts in another case and other values', () => {
-    assert.equal(textCase.is('foo-bar', 'snake-case'), false);
-    assert.equal(textCase.is('foo--bar', 'kebab-case'), false);
-    assert.equal(textCase.is('fooBar ', 'camel-case'), false);
-    assert.equal(textCase.is('', 'camel-case'), false);
-    assert.equal(textCase.is(5, 'camel-case'), false);
+    assert.equal(textCase.is('foo-bar', 'snake'), false);
+    assert.equal(textCase.is('foo--bar', 'kebab'), false);
+    assert.equal(textCase.is('fooBar ', 'camel'), false);
+    assert.equal(textCase.is('', 'camel'), false);
+    assert.equal(textCase.is(5, 'camel'), false);
   });
 });
 
 describe('[1.3] textCase.detect', () => {
   test('[1.3.1] gives every case a text is in', () => {
-    assert.deepEqual(textCase.detect('foo-bar'), ['kebab-case']);
-    assert.deepEqual(textCase.detect('Foo'), [
-      'ada-case',
-      'header-case',
-      'pascal-case',
-      'sentence-case',
-      'train-case',
-    ]);
+    assert.deepEqual(textCase.detect('foo-bar'), ['kebab']);
+    assert.deepEqual(textCase.detect('Foo'), ['pascal', 'train', 'ada', 'title', 'sentence']);
     assert.deepEqual(textCase.detect('foo bar!'), []);
     assert.deepEqual(textCase.detect(undefined), []);
   });
@@ -125,31 +122,31 @@ describe('[1.3] textCase.detect', () => {
 
 describe('[1.4] rules', () => {
   test('[1.4.1] ToCase converts texts and leaves other values', () => {
-    assert.equal(run(ToCase('kebab-case'), 'Hello World'), 'hello-world');
-    assert.equal(run(ToCase('const-case'), 'fooBar'), 'FOO_BAR');
-    assert.equal(run(ToCase('camel-case'), 5), 5);
+    assert.equal(run(ToCase('kebab'), 'Hello World'), 'hello-world');
+    assert.equal(run(ToCase('const'), 'fooBar'), 'FOO_BAR');
+    assert.equal(run(ToCase('camel'), 5), 5);
   });
 
   test('[1.4.2] IsCase fails texts in another case', () => {
-    assert.equal(violation(IsCase('kebab-case'), 'foo-bar'), undefined);
-    assert.equal(violation(IsCase('kebab-case'), 'fooBar'), 'Must be in kebab-case');
-    assert.equal(violation(IsCase('kebab-case'), 5), 'Must be in kebab-case');
+    assert.equal(violation(IsCase('kebab'), 'foo-bar'), undefined);
+    assert.equal(violation(IsCase('kebab'), 'fooBar'), 'Must be in kebab case');
+    assert.equal(violation(IsCase('kebab'), 5), 'Must be in kebab case');
   });
 
   test('[1.4.3] a type that is not a case fails as the decorator is made', () => {
     assert.equal(
-      testTool.codeOf(() => ToCase('dot-case' as CaseType)),
+      testTool.codeOf(() => ToCase('dotted' as CaseType)),
       'leyyo.text.case.unknown-type',
     );
     assert.equal(
-      testTool.codeOf(() => IsCase('dot-case' as CaseType)),
+      testTool.codeOf(() => IsCase('dotted' as CaseType)),
       'leyyo.text.case.unknown-type',
     );
   });
 
   test('[1.4.4] ToCase runs before IsCase', () => {
     class Topic {
-      @Field('text') @ToCase('kebab-case') @IsCase('kebab-case') name!: string;
+      @Field('text') @ToCase('kebab') @IsCase('kebab') name!: string;
     }
     assert.equal(parseInput<Topic>({ name: 'Order Created' }, Topic).name, 'order-created');
   });
@@ -158,5 +155,27 @@ describe('[1.4] rules', () => {
 describe('[1.5] library', () => {
   test('[1.5.1] re-exports change-case', () => {
     assert.equal(changeCase.dotCase('fooBar'), 'foo.bar');
+  });
+});
+
+describe('[1.6] names and aliases', () => {
+  test('[1.6.1] an alias works wherever a name does', () => {
+    assert.equal(textCase.to('Foo Bar', 'dash'), 'foo-bar');
+    assert.equal(textCase.to('foo bar', 'screaming'), 'FOO_BAR');
+    assert.equal(textCase.to('content type', 'header'), 'Content-Type');
+    assert.equal(textCase.to('foo bar', 'label'), 'Foo Bar');
+    assert.equal(textCase.to('foo bar', 'slash'), 'foo/bar');
+    assert.equal(textCase.is('foo_bar', 'underscore'), true);
+  });
+
+  test('[1.6.2] detect and the message of IsCase give the name, never the alias', () => {
+    assert.deepEqual(textCase.detect('foo.bar'), ['dot']);
+    assert.equal(violation(IsCase('dash'), 'fooBar'), 'Must be in kebab case');
+  });
+
+  test('[1.6.3] the new cases dot, colon and path', () => {
+    assert.equal(textCase.to('userId', 'dot'), 'user.id');
+    assert.equal(textCase.to('userId', 'colon'), 'user:id');
+    assert.equal(textCase.to('userId', 'path'), 'user/id');
   });
 });

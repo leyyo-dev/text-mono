@@ -1,18 +1,21 @@
 {
   "leyyo.text.CaseType": {
-    "ada-case": "Ada case",
-    "camel-case": "Camel case",
-    "cobol-case": "COBOL case",
-    "const-case": "Constant case",
-    "header-case": "Header case",
-    "kebab-case": "Kebab case",
-    "pascal-case": "Pascal case",
-    "regular-case": "Regular case",
-    "sentence-case": "Sentence case",
-    "snake-case": "Snake case",
-    "train-case": "Train case"
+    "camel": "Camel case",
+    "pascal": "Pascal case",
+    "snake": "Snake case",
+    "const": "Constant case",
+    "kebab": "Kebab case",
+    "cobol": "COBOL case",
+    "train": "Train case",
+    "ada": "Ada case",
+    "title": "Title case",
+    "sentence": "Sentence case",
+    "regular": "Regular case",
+    "dot": "Dot case",
+    "colon": "Colon case",
+    "path": "Path case"
   },
   "leyyo.text.error": {
-    "IsCase": "Must be in {{caseType}}"
+    "IsCase": "Must be in {{caseType}} case"
   }
 }

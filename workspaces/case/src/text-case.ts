@@ -2,15 +2,17 @@ import {
   camelCase,
   capitalCase,
   constantCase,
+  dotCase,
   kebabCase,
   noCase,
   pascalCase,
   pascalSnakeCase,
+  pathCase,
   sentenceCase,
   snakeCase,
   trainCase,
 } from 'change-case';
-import { CaseTypeItems, type CaseType } from './case-type.ts';
+import { CaseTypeItems, type CaseName, type CaseType } from '@leyyo/rule-types';
 import { caseTypeCheck } from './case-type-check.ts';
 import type { CaseOptions, TextCase } from './types.ts';
 
@@ -18,25 +20,28 @@ type Converter = (text: string, options?: CaseOptions) => string;
 
 /** The function of `change-case` behind each case. */
 const CONVERTERS: Readonly<Record<CaseType, Converter>> = {
-  'ada-case': pascalSnakeCase,
-  'camel-case': camelCase,
-  'cobol-case': (text, options) => constantCase(text, { ...options, delimiter: '-' }),
-  'const-case': constantCase,
-  'header-case': capitalCase,
-  'kebab-case': kebabCase,
-  'pascal-case': pascalCase,
-  'regular-case': noCase,
-  'sentence-case': sentenceCase,
-  'snake-case': snakeCase,
-  'train-case': trainCase,
+  camel: camelCase,
+  pascal: pascalCase,
+  snake: snakeCase,
+  const: constantCase,
+  kebab: kebabCase,
+  cobol: (text, options) => constantCase(text, { ...options, delimiter: '-' }),
+  train: trainCase,
+  ada: pascalSnakeCase,
+  title: capitalCase,
+  sentence: sentenceCase,
+  regular: noCase,
+  dot: dotCase,
+  colon: (text, options) => noCase(text, { ...options, delimiter: ':' }),
+  path: pathCase,
 };
 
 class TextCaseImpl implements TextCase {
-  to(text: string, type: CaseType, options?: CaseOptions): string {
+  to(text: string, type: CaseName, options?: CaseOptions): string {
     return this._converterOf(type)(text, options);
   }
 
-  is(value: unknown, type: CaseType, options?: CaseOptions): value is string {
+  is(value: unknown, type: CaseName, options?: CaseOptions): value is string {
     const converter = this._converterOf(type);
     return typeof value === 'string' && value !== '' && converter(value, options) === value;
   }
@@ -45,10 +50,9 @@ class TextCaseImpl implements TextCase {
     return CaseTypeItems.filter((type) => this.is(value, type, options));
   }
 
-  /** The converter of a case; a type from untyped code may not be one. */
-  private _converterOf(type: CaseType): Converter {
-    caseTypeCheck.assert(type, 'tool');
-    return CONVERTERS[type];
+  /** The converter of a case by its name or an alias; a type from untyped code may be neither. */
+  private _converterOf(type: CaseName): Converter {
+    return CONVERTERS[caseTypeCheck.nameOf(type, 'tool')];
   }
 }
 

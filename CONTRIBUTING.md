@@ -27,6 +27,9 @@ of DTO fields, and errors of `@leyyo/core`.
 - `@leyyo/core` comes from the registry (leyyo/common-mono publishes it). It is a peer dependency
   of every package, and a dev dependency for its own tests.
 - There is no `text-contracts` and no `text-types`: the packages share nothing but `@leyyo/core`.
+  `@leyyo/text-case` also takes `CaseType` and its aliases from `@leyyo/rule-types` of
+  leyyo/rule-mono (a peer dependency), which has no runtime code but the list; it registers the
+  list as `leyyo.text.CaseType`, since the types package has no core.
 - Inside this repository packages resolve to their source through the `@leyyo/text-mono`
   condition (tsconfig `customConditions`, Vitest `resolve.conditions`), in builds to `dist/`.
 
