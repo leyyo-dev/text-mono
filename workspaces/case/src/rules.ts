@@ -25,6 +25,7 @@ export const ToCase = definePipe<CaseName>({
  */
 export const IsCase = defineValidator<CaseName>({
   fqn: 'leyyo.text.IsCase',
+  primitive: 'string',
   validate: checkType,
   message: 'Must be in {{caseType}} case',
   check: (value, type) =>
