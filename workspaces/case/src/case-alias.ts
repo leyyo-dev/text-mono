@@ -9,10 +9,13 @@ const ALIASES: CaseAliases = {
   label: 'title',
   slash: 'path',
 };
-
 /** Turns a case given by its name or an alias into its name; not exported from the package. */
-class CaseAlias {
+export interface CaseAlias {
   /** The name of the case, or `undefined` when the value is no case and no alias. */
+  nameOf(type: string): CaseType | undefined;
+}
+
+class CaseAliasImpl implements CaseAlias {
   nameOf(type: string): CaseType | undefined {
     if ((CaseTypeItems as readonly string[]).includes(type)) {
       return type as CaseType;
@@ -22,4 +25,4 @@ class CaseAlias {
 }
 
 /** Resolves aliases of the cases: `caseAlias.nameOf('dash')` is `'kebab'`. */
-export const caseAlias = new CaseAlias();
+export const caseAlias: CaseAlias = new CaseAliasImpl();

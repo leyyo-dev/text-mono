@@ -4,13 +4,16 @@ import { caseAlias } from './case-alias.ts';
 
 /** Who received the type: the decorators (`ToCase`, `IsCase`) or `textCase`. */
 type CaseTypeUser = 'decorator' | 'tool';
-
 /** The check of a case that came from untyped code; not exported from the package. */
-class CaseTypeCheck {
+export interface CaseTypeCheck {
   /**
    * The name of the case given by its name or an alias.
    * @throws {DeveloperError} `leyyo.text.case.unknown-type` when it is neither.
    */
+  nameOf(type: CaseName, user: CaseTypeUser): CaseType;
+}
+
+class CaseTypeCheckImpl implements CaseTypeCheck {
   nameOf(type: CaseName, user: CaseTypeUser): CaseType {
     const name = caseAlias.nameOf(type);
     if (name === undefined) {
@@ -41,4 +44,4 @@ class CaseTypeCheck {
 }
 
 /** Checks case types: `caseTypeCheck.nameOf(type, 'tool')`. */
-export const caseTypeCheck = new CaseTypeCheck();
+export const caseTypeCheck: CaseTypeCheck = new CaseTypeCheckImpl();
