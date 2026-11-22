@@ -35,6 +35,8 @@ class PageDto {
 - `@IsSlug` gives its pattern as its `json-schema` property, so API documents show the shape.
 - The same slug on every service, since every service uses the same package.
 
+**text-u3**
+
 ## Text cases as one type with names and aliases (2026-11-15)
 
 **Situation.** A topic name must be kebab-case, an environment key constant case, a header name
@@ -77,6 +79,8 @@ would read as a transformer like TypeScript's `Uppercase<S>` and clash with type
 another valid value, so who wants it writes `Cased<'camel'> & leyyo.ToCase<'camel'>`.
 `CaseType` lives in `@leyyo/rule-types`, so the tool depends on the types, never the other way.
 
+**text-u4**
+
 ## Libraries wrapped once, never installed by the application
 
 **Situation.** Ten services each install their own version of a slug or case library, and the
@@ -99,3 +103,5 @@ changeCase.dotCase('fooBar'); // 'foo.bar'
 
 - One version of each library per platform release, the same output on every service.
 - The library's full API stays reachable; Leyyo adds rules, never hides them.
+
+**text-u5**

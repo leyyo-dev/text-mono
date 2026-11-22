@@ -26,31 +26,31 @@ function violation(rule: FieldDecorator, value: unknown): string | undefined {
   }
 }
 
-describe('[1.1] slug.create', () => {
-  test('[1.1.1] transliterates, lowers and joins words with dashes', () => {
+describe('slug.create', () => {
+  test('[text-t24] transliterates, lowers and joins words with dashes', () => {
     assert.equal(slug.create('Hello World!'), 'hello-world');
     assert.equal(slug.create('  --Hello__World--  '), 'hello-world');
     assert.equal(slug.create('fooBar'), 'foo-bar');
     assert.equal(slug.create('Çağrı İĞNE'), 'cagri-igne');
   });
 
-  test('[1.1.2] turns currency symbols and signs into words', () => {
+  test('[text-t25] turns currency symbols and signs into words', () => {
     assert.equal(slug.create('100 $ / 20 € / 5 ₺'), '100-dollar-20-euro-5-lira');
     assert.equal(slug.create('3% + 1 @ home'), '3-percent-plus-1-at-home');
     assert.equal(slug.create('Dogs & Cats'), 'dogs-and-cats');
   });
 
-  test('[1.1.3] passes the options of the library, own replacements win', () => {
+  test('[text-t26] passes the options of the library, own replacements win', () => {
     assert.equal(slug.create('Hello World', { separator: '_' }), 'hello_world');
     assert.equal(slug.create('5 €', { customReplacements: [['€', ' eur ']] }), '5-eur');
   });
 
-  test('[1.1.4] gives an empty text when nothing is left', () => {
+  test('[text-t27] gives an empty text when nothing is left', () => {
     assert.equal(slug.create(''), '');
     assert.equal(slug.create('!!!'), '');
   });
 
-  test('[1.1.5] writes Turkish letters the Turkish way', () => {
+  test('[text-t28] writes Turkish letters the Turkish way', () => {
     assert.equal(
       slug.create('İstanbul Işık ılık Çağrı Şükrü ölçü ÜMİT'),
       'istanbul-isik-ilik-cagri-sukru-olcu-umit',
@@ -59,7 +59,7 @@ describe('[1.1] slug.create', () => {
     assert.equal(slug.create('ÖzgürBey'), 'ozgur-bey');
   });
 
-  test('[1.1.6] own replacements win over the Turkish letters', () => {
+  test('[text-t29] own replacements win over the Turkish letters', () => {
     assert.equal(
       slug.create('Müller Größe', {
         customReplacements: [
@@ -72,35 +72,35 @@ describe('[1.1] slug.create', () => {
   });
 });
 
-describe('[1.2] slug.is', () => {
-  test('[1.2.1] accepts slugs of the default shape', () => {
+describe('slug.is', () => {
+  test('[text-t30] accepts slugs of the default shape', () => {
     for (const value of ['a', 'hello-world', 'v2-release-10']) {
       assert.equal(slug.is(value), true, value);
     }
   });
 
-  test('[1.2.2] rejects other texts and other values', () => {
+  test('[text-t31] rejects other texts and other values', () => {
     for (const value of ['', 'Hello', 'a--b', '-a', 'a-', 'a_b', 'a b', 'çay', 1, undefined]) {
       assert.equal(slug.is(value), false, String(value));
     }
   });
 });
 
-describe('[1.3] rules', () => {
-  test('[1.3.1] ToSlug turns texts into slugs and leaves other values', () => {
+describe('rules', () => {
+  test('[text-t32] ToSlug turns texts into slugs and leaves other values', () => {
     assert.equal(run(ToSlug(), 'Hello World'), 'hello-world');
     assert.equal(run(ToSlug(), 'hello-world'), 'hello-world');
     assert.equal(run(ToSlug({ separator: '_' }), 'Hello World'), 'hello_world');
     assert.equal(run(ToSlug(), 5), 5);
   });
 
-  test('[1.3.2] IsSlug fails texts that are not slugs', () => {
+  test('[text-t33] IsSlug fails texts that are not slugs', () => {
     assert.equal(violation(IsSlug(), 'hello-world'), undefined);
     assert.equal(violation(IsSlug(), 'Hello World'), 'Must be a slug');
     assert.equal(violation(IsSlug(), 5), 'Must be a slug');
   });
 
-  test('[1.3.3] ToSlug runs before IsSlug', () => {
+  test('[text-t34] ToSlug runs before IsSlug', () => {
     class Page {
       @Field('leyyo.core.PlainText') @ToSlug() @IsSlug() path!: string;
     }
@@ -108,14 +108,14 @@ describe('[1.3] rules', () => {
   });
 });
 
-describe('[1.4] library', () => {
-  test('[1.4.1] re-exports slugify', () => {
+describe('library', () => {
+  test('[text-t35] re-exports slugify', () => {
     assert.equal(slugify('Hello World'), 'hello-world');
   });
 });
 
-describe('[1.5] json schema', () => {
-  test('[1.5.1] IsSlug gives its pattern', () => {
+describe('json schema', () => {
+  test('[text-t36] IsSlug gives its pattern', () => {
     class Page {
       @Field('leyyo.core.PlainText') @IsSlug() path!: string;
     }
