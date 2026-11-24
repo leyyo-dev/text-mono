@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/text-case",
-  "version": "2.0.6",
+  "version": "2.0.7",
   "description": "Text cases of the Leyyo platform for Node.js: convert, check and detect camel, kebab, snake and other cases, and their pipe and validator of DTO fields (wraps change-case)",
   "keywords": [
     "leyyo",
@@ -11,13 +11,13 @@
     "x-be-component",
     "x-mr-child"
   ],
-  "homepage": "https://github.com/leyyonet/text-mono#readme",
+  "homepage": "https://github.com/leyyo-dev/text-mono#readme",
   "bugs": {
-    "url": "https://github.com/leyyonet/text-mono/issues"
+    "url": "https://github.com/leyyo-dev/text-mono/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/leyyonet/text-mono.git",
+    "url": "git+https://github.com/leyyo-dev/text-mono.git",
     "directory": "workspaces/case"
   },
   "license": "ISC",
