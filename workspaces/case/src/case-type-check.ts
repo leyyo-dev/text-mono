@@ -25,21 +25,18 @@ class CaseTypeCheckImpl implements CaseTypeCheck {
   /** The developer error of an unknown type, with the hint and fix of its user. */
   private _error(type: string, user: CaseTypeUser): DeveloperError {
     const values = CaseTypeItems.join(', ');
-    return new DeveloperError(
-      'leyyo.text.case.unknown-type',
-      `"${type}" is not a CaseType`,
-      user === 'decorator'
-        ? {
-            caseType: type,
-            hint: 'ToCase and IsCase convert with the converter of a case, given by its name or an alias; other values have none.',
-            fix: `Pass a case by its name or an alias, e.g. @ToCase('kebab') or @ToCase('dash'): ${values}.`,
-          }
-        : {
-            caseType: type,
-            hint: 'textCase converts only between the cases, given by their names or aliases; a value from untyped code may be none of them.',
-            fix: `Pass a case by its name or an alias, e.g. textCase.to(text, 'kebab'): ${values}.`,
-          },
-    );
+    if (user === 'decorator') {
+      return new DeveloperError('leyyo.text.case.unknown-type', `"${type}" is not a CaseType`, {
+        caseType: type,
+        hint: 'ToCase and IsCase convert with the converter of a case, given by its name or an alias; other values have none.',
+        fix: `Pass a case by its name or an alias, e.g. @ToCase('kebab') or @ToCase('dash'): ${values}.`,
+      });
+    }
+    return new DeveloperError('leyyo.text.case.unknown-type', `"${type}" is not a CaseType`, {
+      caseType: type,
+      hint: 'textCase converts only between the cases, given by their names or aliases; a value from untyped code may be none of them.',
+      fix: `Pass a case by its name or an alias, e.g. textCase.to(text, 'kebab'): ${values}.`,
+    });
   }
 }
 
