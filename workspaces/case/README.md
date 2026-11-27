@@ -41,7 +41,7 @@ textCase.to('content type', 'header'); // 'Content-Type' (header is an alias of 
 textCase.detect('foo_bar'); // ['snake']
 
 class TopicDto {
-  @Field('text') @ToCase('kebab') @IsCase('kebab') name!: string;
+  @Field('leyyo.core.PlainText') @ToCase('kebab') @IsCase('kebab') name!: string;
 }
 ```
 
@@ -79,6 +79,6 @@ A type that is not a `CaseType` is a `DeveloperError` with the key `leyyo.text.c
 for `@ToCase` and `@IsCase` it fails as the class is defined.
 
 The English names of the cases are in `src/assets/i18n/en.json` under `leyyo.text.CaseType`
-(`kebab-case`: `Kebab case`), shipped in `dist/assets/i18n/`.
+(`kebab`: `Kebab case`), shipped in `dist/assets/i18n/`.
 
 Applications never install `change-case` themselves; they import it from here.
