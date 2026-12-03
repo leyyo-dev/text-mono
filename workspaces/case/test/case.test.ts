@@ -16,7 +16,9 @@ type FieldDecorator = (value: undefined, context: ClassFieldDecoratorContext) =>
 /** Runs one rule on one value through the input pipeline of leyyo/core. */
 function run(rule: FieldDecorator, value: unknown): unknown {
   class Probe {
-    @Field('unknown') @rule value: unknown;
+    @Field('unknown')
+    @rule
+    value: unknown;
   }
   return parseInput<Probe>({ value }, Probe).value;
 }
@@ -146,7 +148,10 @@ describe('rules', () => {
 
   test('[text-t17] ToCase runs before IsCase', () => {
     class Topic {
-      @Field('leyyo.core.PlainText') @ToCase('kebab') @IsCase('kebab') name!: string;
+      @Field('leyyo.core.PlainText')
+      @ToCase('kebab')
+      @IsCase('kebab')
+      name!: string;
     }
     assert.equal(parseInput<Topic>({ name: 'Order Created' }, Topic).name, 'order-created');
   });

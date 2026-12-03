@@ -44,7 +44,10 @@ textCase.to('content type', 'header'); // 'Content-Type' (header is an alias of 
 textCase.detect('foo_bar'); // ['snake']
 
 class TopicDto {
-  @Field('leyyo.core.PlainText') @ToCase('kebab') @IsCase('kebab') name!: string;
+  @Field('leyyo.core.PlainText')
+  @ToCase('kebab')
+  @IsCase('kebab')
+  name!: string;
 }
 ```
 

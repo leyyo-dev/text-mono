@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/text-slug",
-  "version": "2.0.8",
+  "version": "2.0.9",
   "description": "URL slugs of the Leyyo platform for Node.js: create and check slugs, and the slug pipe and validator of DTO fields (wraps @sindresorhus/slugify)",
   "keywords": [
     "leyyo",

@@ -8,7 +8,9 @@ type FieldDecorator = (value: undefined, context: ClassFieldDecoratorContext) =>
 /** Runs one rule on one value through the input pipeline of leyyo/core. */
 function run(rule: FieldDecorator, value: unknown): unknown {
   class Probe {
-    @Field('unknown') @rule value: unknown;
+    @Field('unknown')
+    @rule
+    value: unknown;
   }
   return parseInput<Probe>({ value }, Probe).value;
 }
@@ -102,7 +104,10 @@ describe('rules', () => {
 
   test('[text-t34] ToSlug runs before IsSlug', () => {
     class Page {
-      @Field('leyyo.core.PlainText') @ToSlug() @IsSlug() path!: string;
+      @Field('leyyo.core.PlainText')
+      @ToSlug()
+      @IsSlug()
+      path!: string;
     }
     assert.equal(parseInput<Page>({ path: 'About Us' }, Page).path, 'about-us');
   });
@@ -117,7 +122,9 @@ describe('library', () => {
 describe('json schema', () => {
   test('[text-t36] IsSlug gives its pattern', () => {
     class Page {
-      @Field('leyyo.core.PlainText') @IsSlug() path!: string;
+      @Field('leyyo.core.PlainText')
+      @IsSlug()
+      path!: string;
     }
     const [field] = fieldsOf(Page);
     const validator = field?.validators[0];

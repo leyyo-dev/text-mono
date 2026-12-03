@@ -48,7 +48,10 @@ slug.create('Hello World', { separator: '_' }); // 'hello_world'
 slug.is('hello-world'); // true
 
 class PageDto {
-  @Field('leyyo.core.PlainText') @ToSlug() @IsSlug() path!: string; // 'About Us' → 'about-us'
+  @Field('leyyo.core.PlainText')
+  @ToSlug()
+  @IsSlug()
+  path!: string; // 'About Us' → 'about-us'
 }
 ```
 
