@@ -66,7 +66,7 @@ class TopicDto {
 | `path`     | `foo/bar` | `slash`      | `pathCase`              |
 
 `CaseType` and its aliases come from `@leyyo/rule-types`. An alias is accepted wherever a case is;
-`detect` and the message of `IsCase` always give the name (`kebab`), never the alias.
+`detect` and the message of `IsCase` always give the name (`kebab`), never the alias (text-t20).
 
 | Member                               | What it does                                                    |
 | ------------------------------------ | --------------------------------------------------------------- |
