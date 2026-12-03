@@ -24,7 +24,10 @@ slug.create('Çağrı Şükrü İğne'); // 'cagri-sukru-igne'
 slug.create('5 € & 3%'); // '5-euro-and-3-percent'
 
 class PageDto {
-  @Field('leyyo.core.PlainText') @ToSlug() @IsSlug() path!: string; // 'About Us' → 'about-us'
+  @Field('leyyo.core.PlainText')
+  @ToSlug()
+  @IsSlug()
+  path!: string; // 'About Us' → 'about-us'
 }
 ```
 
