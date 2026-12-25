@@ -81,6 +81,10 @@ class TopicDto {
 | `@IsCase(type)`                      | validator (`leyyo.text.IsCase`): `Must be in {{caseType}} case` |
 | `changeCase`                         | the library itself, re-exported (`changeCase.dotCase`, ...)     |
 
+**Behaviour change (2026-12-25):** without the `locale` option a case never depends on the language of
+the machine: `IŞIK` is `işik` in kebab case on a Turkish machine too, where it was `ışık`. Give
+`locale: 'tr'` for Turkish casing (text-t38).
+
 A type that is not a `CaseType` is a `DeveloperError` with the key `leyyo.text.case.unknown-type`;
 for `@ToCase` and `@IsCase` it fails as the class is defined.
 

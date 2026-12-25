@@ -75,6 +75,14 @@ describe('textCase.to', () => {
     assert.equal(textCase.to('IŞIK ışık', 'kebab', { locale: 'tr' }), 'ışık-ışık');
   });
 
+  test('[text-t38] without a locale the result does not follow the machine, and is in its own case', () => {
+    assert.equal(textCase.to('İstanbul', 'kebab'), 'istanbul');
+    assert.equal(textCase.is(textCase.to('İstanbul Şubesi', 'kebab'), 'kebab'), true);
+    assert.equal(textCase.to('IŞIK', 'kebab'), 'işik');
+    assert.equal(textCase.to('IŞIK', 'kebab', { locale: 'tr' }), 'ışık');
+    assert.equal(textCase.to('userID', 'snake'), 'user_id');
+  });
+
   test('[text-t9] refuses a type that is not a case', () => {
     assert.equal(
       testTool.codeOf(() => textCase.to('a', 'dotted' as CaseType)),

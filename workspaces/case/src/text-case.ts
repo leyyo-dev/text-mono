@@ -38,12 +38,23 @@ const CONVERTERS: Readonly<Record<CaseType, Converter>> = {
 
 class TextCaseImpl implements TextCase {
   to(text: string, type: CaseName, options?: CaseOptions): string {
-    return this._converterOf(type)(text, options);
+    return this._convert(text, type, options);
+  }
+
+  /**
+   * Without a `locale` the letters change alike on every machine: the library takes the locale of the
+   * host, so a Turkish machine and a server gave other results for `I` and `İ`. The dot that `İ`
+   * leaves behind (U+0307) goes, or the result would not be in its own case.
+   */
+  private _convert(text: string, type: CaseName, options?: CaseOptions): string {
+    const converted = this._converterOf(type)(text, { locale: false, ...options });
+    return converted.replaceAll('i\u0307', 'i');
   }
 
   is(value: unknown, type: CaseName, options?: CaseOptions): value is string {
-    const converter = this._converterOf(type);
-    return typeof value === 'string' && value !== '' && converter(value, options) === value;
+    return (
+      typeof value === 'string' && value !== '' && this._convert(value, type, options) === value
+    );
   }
 
   detect(value: unknown, options?: CaseOptions): CaseType[] {
