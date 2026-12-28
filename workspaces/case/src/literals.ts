@@ -2,5 +2,6 @@
 // `literal` stereotypes. CaseType lives in @leyyo/rule-types, which has no core to register it.
 import { defineLiteral } from '@leyyo/core';
 import { CaseTypeItems } from '@leyyo/rule-types';
+import { FQN } from './leyyo/namespace.ts';
 
-defineLiteral(CaseTypeItems, 'leyyo.text.CaseType');
+defineLiteral(CaseTypeItems, FQN.of('CaseType'));

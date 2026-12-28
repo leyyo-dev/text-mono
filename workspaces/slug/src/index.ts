@@ -1,4 +1,4 @@
-import './guard.ts';
+import './leyyo/guard.ts';
 
 export type { Slug, SlugOptions } from './types.ts';
 export { slug } from './slug.ts';

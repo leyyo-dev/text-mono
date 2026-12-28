@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/text-case",
-  "version": "2.0.16",
+  "version": "2.0.17",
   "description": "Text cases of the Leyyo platform for Node.js: convert, check and detect camel, kebab, snake and other cases, and their pipe and validator of DTO fields (wraps change-case)",
   "keywords": [
     "leyyo",
@@ -57,11 +57,11 @@
     "x:type": "tsc --noEmit"
   },
   "peerDependencies": {
-    "@leyyo/core": "^2.0.140",
+    "@leyyo/core": "^2.0.317",
     "@leyyo/rule-types": "^2.0.1"
   },
   "devDependencies": {
-    "@leyyo/core": "^2.0.140",
+    "@leyyo/core": "^2.0.317",
     "@leyyo/http": "^2.0.0",
     "@leyyo/rule-types": "^2.0.1",
     "@leyyo/server": "^2.0.0",

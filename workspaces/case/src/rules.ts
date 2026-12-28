@@ -2,6 +2,7 @@ import { definePipe, defineValidator } from '@leyyo/core';
 import type { CaseName } from '@leyyo/rule-types';
 import { caseTypeCheck } from './case-type-check.ts';
 import { textCase } from './text-case.ts';
+import { FQN } from './leyyo/namespace.ts';
 
 /** Fails as the decorator is made when `type` is no case and no alias. */
 function checkType(type: CaseName): void {
@@ -13,7 +14,7 @@ function checkType(type: CaseName): void {
  * any other value stays as it is.
  */
 export const ToCase = definePipe<CaseName>({
-  fqn: 'leyyo.text.ToCase',
+  fqn: FQN.of('ToCase'),
   mode: 'beforeValidate',
   validate: checkType,
   transform: (value, type) => (typeof value === 'string' ? textCase.to(value, type) : value),
@@ -24,7 +25,7 @@ export const ToCase = definePipe<CaseName>({
  * fails. Its message names the case by its name, also for an alias.
  */
 export const IsCase = defineValidator<CaseName>({
-  fqn: 'leyyo.text.IsCase',
+  fqn: FQN.of('IsCase'),
   primitive: 'string',
   validate: checkType,
   message: 'Must be in {{caseType}} case',
