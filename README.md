@@ -31,10 +31,10 @@ Text tools of the Leyyo platform for Node.js: slugs and text cases. Each package
 well-known library and adds the pipes and validators of DTO fields. The core (`@leyyo/core`) lives
 in leyyo/common-mono and is installed from the registry. Each workspace versions on its own.
 
-| Workspace | Folder            | Package            | What it is                                               |
-| --------- | ----------------- | ------------------ | -------------------------------------------------------- |
-| slug      | `workspaces/slug` | `@leyyo/text-slug` | URL slugs: create, check, `@ToSlug`, `@IsSlug` (slugify) |
-| case      | `workspaces/case` | `@leyyo/text-case` | text cases: convert, check, detect, `@ToCase`, `@IsCase` |
+| Workspace                                                                | Package                                                              | What it is                                               |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------- | -------------------------------------------------------- |
+| [slug](https://github.com/leyyo-dev/text-mono/tree/main/workspaces/slug) | [`@leyyo/text-slug`](https://www.npmjs.com/package/@leyyo/text-slug) | URL slugs: create, check, `@ToSlug`, `@IsSlug` (slugify) |
+| [case](https://github.com/leyyo-dev/text-mono/tree/main/workspaces/case) | [`@leyyo/text-case`](https://www.npmjs.com/package/@leyyo/text-case) | text cases: convert, check, detect, `@ToCase`, `@IsCase` |
 
 ## Commands
 
