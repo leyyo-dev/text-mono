@@ -18,6 +18,8 @@
 <!-- banner:end -->
 <!-- prettier-ignore-end -->
 
+_Tools for generating slugs, converting letter case, and validating DTO text._
+
 🟩 leyyo
 🟩 monorepo
 
